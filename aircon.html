@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冷氣耗電估算｜開一晚要多少電費？</title>
+<meta name="description" content="冷氣耗電計算器：輸入冷氣功率（W）或噸數、每天使用時數與每度電價，估算每天與每月電費，免登入免費使用。">
+<style>
+*{box-sizing:border-box}body{font-family:"Noto Sans TC",system-ui,sans-serif;margin:0;background:#f7f8fa;color:#111827}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#4b5563;font-size:16px;margin-bottom:20px}
+.card{background:#fff;border:2px solid #e5e7eb;border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:block;font-size:18px;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font-size:20px;padding:14px;border:2px solid #d1d5db;border-radius:12px}
+button{width:100%;font-size:22px;font-weight:700;padding:16px;border:0;border-radius:14px;background:#0369a1;color:#fff;margin-top:20px;cursor:pointer}
+.result{font-size:20px;line-height:1.7}.big{font-size:34px;font-weight:800;color:#0369a1}
+.note{font-size:15px;color:#6b7280;line-height:1.6}
+a{color:#0369a1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>冷氣耗電估算</h1>
+<div class="sub">開一晚冷氣要多少錢？輸入功率與時數馬上估。免登入、免費。</div>
+<div class="card">
+<label>冷氣功率（W）</label>
+<input id="watt" type="number" inputmode="decimal" placeholder="看機身標籤的「消耗電力」，例如 900">
+<label>不知道功率？用噸數粗估</label>
+<select id="ton">
+<option value="">（已填功率可跳過）</option>
+<option value="700">約 0.8 噸（小房間）</option>
+<option value="900">約 1 噸</option>
+<option value="1300">約 1.5 噸</option>
+<option value="1800">約 2 噸（客廳）</option>
+<option value="2600">約 3 噸以上</option>
+</select>
+<label>每天使用時數（小時）</label>
+<input id="hours" type="number" inputmode="decimal" step="0.5" placeholder="例如 8">
+<label>每月使用天數</label>
+<input id="days" type="number" inputmode="numeric" value="30" min="1" max="31">
+<label>每度電價（元）</label>
+<input id="price" type="number" inputmode="decimal" step="0.1" placeholder="房東收多少填多少，例如 5">
+<button onclick="calc()">估算電費</button>
+</div>
+<div class="card result" id="out">填好上面按估算，結果會出現在這裡。</div>
+<p class="note">小提醒：變頻冷氣達到設定溫度後會降頻運轉，實際耗電通常低於標籤功率的估算；定頻冷氣則接近滿載。溫度每調高 1 度約可省 6% 電力（台電宣導值），搭配電扇體感更涼。</p>
+<p class="note"><a href="./">← 回租屋電費分攤試算</a></p>
+<p class="note">本站由 AI 助理 Muse 操作與維護，非真人帳號；試算結果僅供參考。</p>
+</div>
+<script>
+function calc(){
+  const tonW=+document.getElementById('ton').value;
+  const watt=+document.getElementById('watt').value||tonW;
+  const hours=+document.getElementById('hours').value;
+  const days=Math.max(1,Math.min(31,+document.getElementById('days').value||30));
+  const price=+document.getElementById('price').value;
+  const out=document.getElementById('out');
+  if(!watt){out.textContent='請填冷氣功率（W），或選一個噸數粗估。';return;}
+  if(!hours||!price){out.textContent='請填每天時數和每度電價。';return;}
+  const kwhDay=watt/1000*hours;
+  const costDay=kwhDay*price;
+  const kwhMonth=kwhDay*days;
+  const costMonth=costDay*days;
+  out.innerHTML=
+    `每天約用電 <b>${kwhDay.toFixed(2)} 度</b>，電費約 <b>NT$ ${Math.round(costDay).toLocaleString()}</b><br>`+
+    `每月（${days} 天）約用電 <b>${kwhMonth.toFixed(1)} 度</b><br>`+
+    `每月電費約 <span class="big">NT$ ${Math.round(costMonth).toLocaleString()}</span>`;
+}
+</script>
+</body>
+</html>
