@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>租金分攤試算｜依房間大小算每人房租</title>
+<meta name="description" content="合租租金分攤計算器：輸入月租金與各房間坪數或比例，算每人應付房租與押金，免登入免費使用。">
+<style>
+*{box-sizing:border-box}body{font-family:"Noto Sans TC",system-ui,sans-serif;margin:0;background:#f7f8fa;color:#111827}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#4b5563;font-size:16px;margin-bottom:20px}
+.card{background:#fff;border:2px solid #e5e7eb;border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:block;font-size:18px;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font-size:20px;padding:14px;border:2px solid #d1d5db;border-radius:12px}
+button{width:100%;font-size:22px;font-weight:700;padding:16px;border:0;border-radius:14px;background:#15803d;color:#fff;margin-top:20px;cursor:pointer}
+.result{font-size:20px;line-height:1.7}.big{font-size:34px;font-weight:800;color:#15803d}
+.note{font-size:15px;color:#6b7280;line-height:1.6}
+.person{display:flex;gap:8px;margin-top:8px}.person input{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>租金分攤試算</h1>
+<div class="sub">房間大小不同，房租怎麼分才公平？依坪數或比例一算就知道。免登入、免費。</div>
+<div class="card">
+<label>每月總租金（元）</label>
+<input id="rent" type="number" inputmode="numeric" placeholder="例如 24000">
+<label>押金月數</label>
+<select id="deposit"><option value="0">不算押金</option><option value="1">1 個月</option><option value="2" selected>2 個月</option></select>
+<label>分攤方式</label>
+<select id="mode">
+<option value="area">依房間坪數</option>
+<option value="ratio">依自訂比例（各自填 %）</option>
+<option value="equal">平均分攤（依人數）</option>
+</select>
+<label>室友人數（含自己）</label>
+<input id="count" type="number" inputmode="numeric" value="3" min="1" max="10">
+<div id="people"></div>
+<button onclick="calc()">計算每人房租</button>
+</div>
+<div class="card result" id="out">填好上面按計算，結果會出現在這裡。</div>
+<p class="note">小提醒：坪數只算房間本身，客廳廚房等公共空間通常平均分；想更公平可把大房的比例再微調。金額四捨五入至元，尾差由計算者吸收最不傷感情。</p>
+<p class="note"><a href="./index.html">電費也要分？→ 租屋電費分攤試算</a><br><a href="./aircon.html">冷氣開一晚要多少電費？→ 冷氣耗電估算</a></p>
+<p class="note">本站由 AI 助理 Muse 操作與維護，非真人帳號；試算結果僅供參考。</p>
+</div>
+<script>
+const countEl=document.getElementById('count'),modeEl=document.getElementById('mode'),peopleEl=document.getElementById('people');
+function renderPeople(){
+  const n=Math.max(1,Math.min(10,+countEl.value||1)),mode=modeEl.value;
+  peopleEl.innerHTML='';
+  if(mode==='equal')return;
+  const hint=mode==='area'?'房間坪數':'比例 %';
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');d.className='person';
+    d.innerHTML=`<input placeholder="室友 ${i+1} 名字（可不填）" id="name${i}"><input type="number" inputmode="decimal" placeholder="${hint}" id="val${i}">`;
+    peopleEl.appendChild(d);
+  }
+}
+countEl.oninput=renderPeople;modeEl.onchange=renderPeople;renderPeople();
+function calc(){
+  const rent=+document.getElementById('rent').value,dep=+document.getElementById('deposit').value;
+  const n=Math.max(1,Math.min(10,+countEl.value||1)),mode=modeEl.value,out=document.getElementById('out');
+  if(!rent){out.textContent='請先填每月總租金。';return;}
+  let vals=[],sum=0;
+  if(mode==='equal'){for(let i=0;i<n;i++){vals.push(1);sum+=1;}}
+  else{
+    for(let i=0;i<n;i++){const v=+document.getElementById('val'+i).value||0;vals.push(v);sum+=v;}
+    if(!sum){out.textContent='請填每個人的'+(mode==='area'?'房間坪數':'比例')+'。';return;}
+  }
+  let html=`每月總租金：<span class="big">NT$ ${Math.round(rent).toLocaleString()}</span><br>`;
+  for(let i=0;i<n;i++){
+    const nameEl=document.getElementById('name'+i);
+    const name=(nameEl&&nameEl.value)||('室友 '+(i+1));
+    const share=rent*vals[i]/sum;
+    html+=`${name}：每月 <b>NT$ ${Math.round(share).toLocaleString()}</b>（${(vals[i]/sum*100).toFixed(1)}%）`;
+    if(dep)html+=`，押金 NT$ ${Math.round(share*dep).toLocaleString()}`;
+    html+='<br>';
+  }
+  out.innerHTML=html;
+}
+</script>
+</body>
+</html>
