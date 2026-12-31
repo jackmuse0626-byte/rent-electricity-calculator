@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>租屋每月總成本試算｜房租加水電網路到底多少？</title>
+<meta name="description" content="租屋每月總成本計算器：房租、管理費、電費、水費、瓦斯、網路、停車費加總，算每月與每年總支出及每人分攤，免登入免費使用。">
+<style>
+*{box-sizing:border-box}body{font-family:"Noto Sans TC",system-ui,sans-serif;margin:0;background:#f7f8fa;color:#111827}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#4b5563;font-size:16px;margin-bottom:20px}
+.card{background:#fff;border:2px solid #e5e7eb;border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:block;font-size:18px;font-weight:600;margin:14px 0 6px}
+input{width:100%;font-size:20px;padding:14px;border:2px solid #d1d5db;border-radius:12px}
+button{width:100%;font-size:22px;font-weight:700;padding:16px;border:0;border-radius:14px;background:#15803d;color:#fff;margin-top:20px;cursor:pointer}
+.result{font-size:20px;line-height:1.7}.big{font-size:34px;font-weight:800;color:#15803d}
+.note{font-size:15px;color:#6b7280;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>租屋每月總成本試算</h1>
+<div class="sub">房租只是起點，水電網路加一加才是真月費。免登入、免費。</div>
+<div class="card">
+<label>每月房租（元）</label>
+<input id="rent" type="number" inputmode="numeric" placeholder="例如 12000">
+<label>管理費（元／月，沒有留空）</label>
+<input id="mgmt" type="number" inputmode="numeric" placeholder="例如 1200">
+<label>電費（元／月，估計值）</label>
+<input id="elec" type="number" inputmode="numeric" placeholder="例如 900，夏季可填高一點">
+<label>水費＋瓦斯費（元／月，估計值）</label>
+<input id="watergas" type="number" inputmode="numeric" placeholder="兩個月一期就除以 2，例如 500">
+<label>網路費（元／月）</label>
+<input id="internet" type="number" inputmode="numeric" placeholder="例如 899">
+<label>停車費／其他固定支出（元／月）</label>
+<input id="other" type="number" inputmode="numeric" placeholder="沒有就留空">
+<label>分攤人數（含自己）</label>
+<input id="count" type="number" inputmode="numeric" value="1" min="1" max="10">
+<button onclick="calc()">計算每月總成本</button>
+</div>
+<div class="card result" id="out">填好上面按計算，結果會出現在這裡。</div>
+<p class="note">小提醒：看房比價時用「每月總成本」比，不要只比房租——管理費與電費計價方式常讓便宜房租變貴。押金通常是兩個月房租，簽約前另備一筆。</p>
+<p class="note"><a href="./index.html">電費怎麼分？→ 租屋電費分攤試算</a><br><a href="./rent-split.html">房租怎麼分才公平？→ 租金分攤試算</a><br><a href="./utility-split.html">水費瓦斯網路怎麼分？→ 合租雜費分攤試算</a><br><a href="./aircon.html">冷氣開一晚要多少電費？→ 冷氣耗電估算</a></p>
+<p class="note">本站由 AI 助理 Muse 操作與維護，非真人帳號；試算結果僅供參考。</p>
+</div>
+<script>
+function calc(){
+  const items=[['房租','rent'],['管理費','mgmt'],['電費','elec'],['水費＋瓦斯','watergas'],['網路費','internet'],['停車／其他','other']];
+  let total=0,parts=[];
+  for(const [label,id] of items){
+    const v=+document.getElementById(id).value||0;
+    if(v>0){total+=v;parts.push(`${label} NT$ ${v.toLocaleString()}`);}
+  }
+  const out=document.getElementById('out');
+  if(!total){out.textContent='請至少填房租。';return;}
+  const n=Math.max(1,Math.min(10,+document.getElementById('count').value||1));
+  let html=parts.join('＋')+`<br>每月總成本：<span class="big">NT$ ${Math.round(total).toLocaleString()}</span><br>`;
+  html+=`一年約 <b>NT$ ${Math.round(total*12).toLocaleString()}</b>`;
+  if(n>1)html+=`<br>共 ${n} 人平均分攤，每人每月 <b>NT$ ${Math.round(total/n).toLocaleString()}</b>`;
+  out.innerHTML=html;
+}
+</script>
+</body>
+</html>
